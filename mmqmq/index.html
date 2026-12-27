@@ -1,0 +1,66 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>For Mama ❤️</title><style>
+*{box-sizing:border-box}body{margin:0;background:#19152f;color:#fff0f6;font:16px system-ui;display:flex;justify-content:center;padding:10px}#app{width:min(900px,100%)}header{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;color:#ffc6e0;font-weight:900}.stat{display:inline-block;background:#352849;border:2px solid #725984;border-radius:20px;padding:5px 10px;font-size:13px;color:white}.frame{position:relative;border:4px solid #80668f;border-radius:14px;overflow:hidden}canvas{display:block;width:100%;height:auto;image-rendering:pixelated;touch-action:none}.hud{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;pointer-events:none}.hud span{background:#20182ddd;border:2px solid #80668f;border-radius:7px;padding:5px 8px;font-size:12px}.overlay{position:absolute;inset:0;background:#171329e8;display:flex;align-items:center;justify-content:center;padding:12px}.hidden{display:none!important}.panel{background:#fff1e9;color:#44304f;border:4px solid #dfa3c1;border-radius:17px;padding:18px;text-align:center;width:min(520px,100%);max-height:96%;overflow:auto}.panel h1{color:#9b527c;margin:5px;font-size:clamp(24px,6vw,36px)}.panel p{line-height:1.6}.panel button{background:#a36691;color:white;border:0;border-radius:11px;padding:12px 20px;font-weight:900;font-size:15px}.letter{text-align:left;background:#fffaf4;border:2px dashed #d99bb8;border-radius:10px;padding:13px;white-space:pre-line;line-height:1.65}.small{font-size:12px;color:#806b7d}.controls{display:flex;justify-content:space-between;align-items:center;padding:12px 2px;gap:12px}.pad{display:grid;grid-template-columns:46px 46px 46px;grid-template-rows:40px 40px;gap:5px}.ctrl,.jump{background:#3b3054;color:#fff;border:2px solid #806a9b;border-radius:11px;font-weight:900;font-size:18px;touch-action:none;box-shadow:0 4px #21192e}.up{grid-column:2}.left{grid-column:1;grid-row:2}.right{grid-column:3;grid-row:2}.jump{background:#ff9fc9;color:#452e4d;border:0;padding:0 22px;min-height:74px;box-shadow:0 4px #b85f91}.hint{text-align:center;color:#c6b8d6;font-size:12px}.toast{position:absolute;top:53px;left:50%;transform:translateX(-50%);background:#fff0df;color:#44304f;border:2px solid #d99bb8;border-radius:9px;padding:7px 11px;font-size:13px;font-weight:900;opacity:0;pointer-events:none}.toast.show{opacity:1}@media(max-width:450px){body{padding:5px}.pad{grid-template-columns:42px 42px 42px;grid-template-rows:38px 38px}.jump{padding:0 16px}}
+</style></head><body><div id="app"><header><div>♡ A PLATFORM ADVENTURE FOR MAMA ♡</div><div><span class="stat">💗 <b id="hearts">0</b></span> <span class="stat">🌷 <b id="flowers">0</b></span> <span class="stat">LEVEL <b id="lvl">1</b>/4</span> <button class="stat" id="musicBtn" type="button">🎵 Music ON</button></div></header><div class="frame"><canvas id="game" width="800" height="450"></canvas><div class="hud"><span id="stage">LEVEL 1 · FLOWER FIELDS</span><span>← → Move · Space Jump</span></div><div class="toast" id="toast"></div>
+<div class="overlay" id="intro"><div class="panel"><div style="font-size:42px">🌸 ✨ 💗</div><h1>For Mama</h1><p>A tiny platform adventure made with a very big love.</p><p>Salam Mama! ❤️ Jump across the little platforms, collect the gifts, and follow the stars to your birthday surprise.</p><p class="small">Made with love · December 29</p><button id="start">Start the adventure ✨</button></div></div>
+<div class="overlay hidden" id="story"><div class="panel"><div id="icon" style="font-size:40px">🌷</div><h1 id="storyTitle">A little message</h1><p id="storyText"></p><button id="next">Continue ♡</button></div></div>
+<div class="overlay hidden" id="final"><div class="panel"><div style="font-size:40px">🎂 🌹 💗</div><h1>Happy Birthday, Mama!</h1><div class="letter">HAPPY BIRTHDAY MAMA WISH U ALL BEST IN LIFE W LAYTWL F 3MRK BIKOL KHIR INXAALAH W Y7FD LIK S7I7TK W YKHLIK DIMA FR7ANA YA A7SN OM F DNYAA WE LOVEEE U SOMEE MUCH W 9BLI MNI HAD GIFT RAH WLDK MZL KIT3LM HTML W XOKRAN ELA GA3 DKXI LI KADIRI ELA WDNA WE LOVE UU ❤️</div><p style="font-weight:900;color:#9b527c">كل عام وانتي بألف خير ماما ❤️</p><button id="again">Play again ↻</button></div></div></div>
+<div class="controls"><div class="pad"><button class="ctrl up" id="up">▲</button><button class="ctrl left" id="left">◀</button><button class="ctrl right" id="right">▶</button></div><button class="jump" id="jump">JUMP<br>⬆</button></div><div class="hint">Move with ← → or A / D. Jump with Space or JUMP. Collect all gifts, then reach the glowing star gate!</div></div>
+<script>
+(()=>{const c=document.querySelector('canvas'),x=c.getContext('2d'),E=id=>document.getElementById(id),W=800,H=450;let lv=0,hearts=0,flowers=0,keys={},run=false,t=0,parts=[],timer;
+let audioCtx=null,musicOn=true,musicTimer=null,musicStep=0;
+const birthdayTune=[
+  [523.25,0.34],[523.25,0.34],[587.33,0.68],[523.25,0.68],[698.46,0.68],[659.25,1.15],
+  [523.25,0.34],[523.25,0.34],[587.33,0.68],[523.25,0.68],[783.99,0.68],[698.46,1.15],
+  [523.25,0.34],[523.25,0.34],[1046.5,0.68],[880,0.68],[698.46,0.68],[659.25,0.68],[587.33,1.15],
+  [932.33,0.34],[932.33,0.34],[880,0.68],[698.46,0.68],[783.99,0.68],[698.46,1.35]
+];
+function playBirthdayNote(){
+  if(!musicOn||!audioCtx)return;
+  const [freq,duration]=birthdayTune[musicStep];
+  const now=audioCtx.currentTime;
+  const osc=audioCtx.createOscillator(),gain=audioCtx.createGain();
+  osc.type='sine';osc.frequency.setValueAtTime(freq,now);
+  gain.gain.setValueAtTime(0.0001,now);
+  gain.gain.exponentialRampToValueAtTime(0.12,now+0.025);
+  gain.gain.setTargetAtTime(0.0001,now+Math.max(0.08,duration-0.08),0.045);
+  osc.connect(gain);gain.connect(audioCtx.destination);
+  osc.start(now);osc.stop(now+duration+0.08);
+  musicStep=(musicStep+1)%birthdayTune.length;
+  musicTimer=setTimeout(playBirthdayNote,duration*1000+100);
+}
+function startBirthdayMusic(){
+  const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+  if(!AudioContextClass)return;
+  if(!audioCtx)audioCtx=new AudioContextClass();
+  if(audioCtx.state==='suspended')audioCtx.resume();
+  if(musicTimer)clearTimeout(musicTimer);
+  if(musicOn)playBirthdayNote();
+}
+function stopBirthdayMusic(){if(musicTimer)clearTimeout(musicTimer);musicTimer=null;}
+E('musicBtn').onclick=()=>{musicOn=!musicOn;E('musicBtn').textContent=musicOn?'🎵 Music ON':'🔇 Music OFF';if(musicOn)startBirthdayMusic();else stopBirthdayMusic();};
+const maps=[
+{n:'LEVEL 1 · FLOWER FIELDS',bg:'#9bd8c2',gr:'#5c9b75',pl:[[0,405,800,45],[140,330,125,17],[325,265,120,17],[500,325,125,17],[670,255,100,17]],it:[[180,292,'heart'],[365,227,'flower'],[540,287,'heart'],[700,217,'flower']],msg:'MERCIIIIIIIIIIIIIIIIIIIII MAMAAA 3LA GA3 DKXI LI KADIRI 3LA WDNA ANB9AW DIMA FAKHORIN 7IT ENDNA A7SN OM ❤️'},
+{n:'LEVEL 2 · THE MEMORY BRIDGE',bg:'#aab7e5',gr:'#716fa9',pl:[[0,405,145,45],[195,350,110,17],[355,295,110,17],[520,345,105,17],[675,275,125,17]],it:[[80,365,'heart'],[230,312,'flower'],[390,257,'heart'],[555,307,'flower'],[710,237,'flower']],msg:'LAY7FDK LINA YARBI W YTWL F 3MRK B KOL KHIR INXAALAH W Y7FD LIK S7I7TK YARBII ❤️'},
+{n:'LEVEL 3 · STARLIGHT SKY',bg:'#56577f',gr:'#393a68',pl:[[0,405,130,45],[165,345,105,17],[315,285,105,17],[470,335,105,17],[620,265,180,17]],it:[[70,365,'star'],[205,307,'flower'],[355,247,'star'],[510,297,'heart'],[690,227,'star']],msg:'MUAH ELIK A7SN OM FL3ALAMM WE LOVE UUUU MAMAAA ❤️'},
+{n:'LEVEL 4 · THE BIRTHDAY CASTLE',bg:'#dca9c9',gr:'#a66f9c',pl:[[0,405,170,45],[220,350,115,17],[390,300,115,17],[555,345,100,17],[690,275,110,17]],it:[[90,365,'gift'],[260,312,'flower'],[430,262,'gift'],[590,307,'heart'],[730,237,'star']],msg:'9BLI HAD LHADIA LBASITA RANI MAZAL KNT3LM ❤️'}
+];let p={},items=[];
+function toast(s){E('toast').textContent=s;E('toast').classList.add('show');clearTimeout(timer);timer=setTimeout(()=>E('toast').classList.remove('show'),1700)}
+function load(){let m=maps[lv];E('stage').textContent=m.n;E('lvl').textContent=lv+1;p={x:45,y:350,vx:0,vy:0,w:24,h:34,on:false};items=m.it.map((a,i)=>({x:a[0],y:a[1],type:a[2],got:false,phase:i}));parts=[];draw()}
+function r(a,b,w,h,col){x.fillStyle=col;x.fillRect(Math.round(a),Math.round(b),w,h)}
+function draw(){let m=maps[lv];r(0,0,W,H,m.bg);for(let i=0;i<15;i++){r((i*71+20)%W,35+(i*37)%180,4,4,lv===2?'#fff0b3':'#fff8e7')}for(let i=0;i<5;i++){x.fillStyle=lv===2?'#44466f':'#80b89b';x.beginPath();x.arc(i*205+30,405,110,Math.PI,0);x.fill()}
+m.pl.forEach(a=>{r(...a,m.gr);r(a[0],a[1],a[2],6,lv===2?'#a3a1cf':'#a6d99e')});for(let i=0;i<24;i++){let xx=(i*37+13)%W;r(xx,392,3,6,'#397f59');r(xx-2,389,4,4,i%2?'#ffe2f1':'#fff0a5')}
+let [gx,gy]=[748,220];r(gx-8,gy-18,34,58,'#72518e');r(gx-3,gy-13,24,48,'#ffe6a8');x.font='22px serif';x.fillText('⭐',gx-4,gy-23);
+items.forEach(it=>{if(!it.got){x.font='25px serif';x.fillText(it.type==='heart'?'💗':it.type==='flower'?'🌷':it.type==='star'?'⭐':'🎁',it.x-10,it.y+Math.sin(t/8+it.phase)*4+8)}});
+parts.forEach(q=>{r(q.x,q.y,3,3,q.col);q.x+=q.vx;q.y+=q.vy;q.life--});parts=parts.filter(q=>q.life>0);
+r(p.x-2,p.y+p.h-1,p.w+5,4,'#27213c55');r(p.x+4,p.y+1,16,14,'#e9ae86');r(p.x+2,p.y-2,20,8,'#52364f');r(p.x,p.y+5,5,9,'#52364f');r(p.x+19,p.y+5,5,9,'#52364f');r(p.x+2,p.y+15,20,13,'#7562a8');r(p.x+4,p.y+27,6,7,'#443650');r(p.x+15,p.y+27,6,7,'#443650');r(p.x+8,p.y+7,2,2,'#30213a');r(p.x+16,p.y+7,2,2,'#30213a');t++}
+function burst(a,b){for(let i=0;i<10;i++)parts.push({x:a,y:b,vx:(Math.random()-.5)*3,vy:(Math.random()-.8)*3,life:25,col:['#fff1a8','#ff9fc9','#fff'][i%3]})}
+function loop(){if(!run)return;let L=keys.left||keys.ArrowLeft||keys.a,R=keys.right||keys.ArrowRight||keys.d,J=keys.jump||keys[' ']||keys.ArrowUp||keys.w||keys.up;p.vx=L?-3.2:R?3.2:0;if(J&&p.on){p.vy=-10.8;p.on=false}p.vy=Math.min(12,p.vy+.48);let oy=p.y;p.x=Math.max(0,Math.min(W-p.w,p.x+p.vx));p.y+=p.vy;p.on=false;for(let a of maps[lv].pl)if(p.vy>=0&&oy+p.h<=a[1]+4&&p.y+p.h>=a[1]&&p.x+p.w>a[0]&&p.x<a[0]+a[2]){p.y=a[1]-p.h;p.vy=0;p.on=true}
+if(p.y>H+50){p.x=35;p.y=340;p.vy=0;toast('Try that jump again 💗')}
+items.forEach(it=>{if(!it.got&&Math.abs(p.x+p.w/2-it.x)<23&&Math.abs(p.y+p.h/2-it.y)<28){it.got=true;burst(it.x,it.y);if(it.type==='heart')hearts++;else flowers++;E('hearts').textContent=hearts;E('flowers').textContent=flowers;toast('A little gift for Mama! ✨')}});
+draw();if(p.x+p.w>740&&p.y+p.h>200&&p.y<280&&items.every(i=>i.got)){run=false;complete();return}requestAnimationFrame(loop)}
+function complete(){E('storyTitle').textContent=['A garden of gratitude','Little moments, big love','Wishes in the stars','One little gift'][lv];E('icon').textContent=['💗','🌷','✨','🎁'][lv];E('storyText').textContent=maps[lv].msg;E('story').classList.remove('hidden')}
+E('start').onclick=()=>{E('intro').classList.add('hidden');startBirthdayMusic();load();run=true;requestAnimationFrame(loop)};E('next').onclick=()=>{E('story').classList.add('hidden');if(lv===3){E('final').classList.remove('hidden');return}lv++;load();run=true;requestAnimationFrame(loop)};E('again').onclick=()=>{E('final').classList.add('hidden');lv=hearts=flowers=0;E('hearts').textContent=E('flowers').textContent=0;load();run=true;requestAnimationFrame(loop)};
+document.addEventListener('keydown',e=>{if([' ','ArrowLeft','ArrowRight','ArrowUp'].includes(e.key))e.preventDefault();keys[e.key]=keys[e.key.toLowerCase()]=true});document.addEventListener('keyup',e=>{keys[e.key]=keys[e.key.toLowerCase()]=false});
+[['left','left'],['right','right'],['up','up'],['jump','jump']].forEach(([id,k])=>{let b=E(id),on=e=>{e.preventDefault();keys[k]=true},off=e=>{e.preventDefault();keys[k]=false};b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('pointerleave',off)});load();
+})();
+</script></body></html>
